@@ -8,24 +8,17 @@ I suggest checking out my scripts for [Ubuntu Setup](https://github.com/alexlewi
 
 **Add repository for latest version of Apache**
 ```
-add-apt-repository ppa:ondrej/apache2 && apt update -y  
+curl -sSL https://packages.sury.org/apache2/README.txt | bash  
 ```
 
 **Add repository for latest version of PHP**
 ```
-add-apt-repository ppa:ondrej/php && apt update -y  
-```
-
-**Download the Virtualmin installation script**
-```
-cd /tmp
-wget http://software.virtualmin.com/gpl/scripts/install.sh
-chmod +rx /tmp/install.sh
+curl -sSL https://packages.sury.org/php/README.txt | bash  
 ```
 
 **Install Virtualmin**
 ```
-/tmp/install.sh --minimal
+sudo sh -c "$(curl -fsSL https://download.virtualmin.com/virtualmin-install)" -- --bundle LAMP --type mini
 ```
 
 **Make sure all packages are up-to-date**
@@ -76,13 +69,13 @@ systemctl start mariadb
 ## Apache and PHP Modifications
 **PHP versions and modules**
 
-Install php and common modules for the current supported versions (8.0, 8.1, 8.2) and popular legacy version 7.4.
+Install php and common modules for the current supported versions.
 ```
-apt -y install php{7.4,8.2,8.3,8.4}-{bcmath,bz2,cgi,cli,common,curl,fpm,gd,igbinary,imagick,intl,mbstring,memcached,mysql,opcache,readline,redis,xml,zip} 
+apt -y install php{8.4,8.5,8.6}-{bcmath,bz2,cgi,cli,common,curl,fpm,gd,igbinary,imagick,intl,mbstring,memcached,mysql,opcache,readline,redis,xml,zip} 
 ```
 Ensure all other PHP legacy versions are removed.
 ```
-apt -y purge php5.6* php7.0* php7.1* php7.2* php7.3*
+apt -y purge php5.6* php7.* php8.{0-3}*
 ```
 Enable the PHP modules.
 ```
@@ -168,8 +161,8 @@ SSLPassPhraseDialog exec:/usr/share/apache2/ask-for-passphrase
 SSLSessionCache         shmcb:\${APACHE_RUN_DIR}/ssl_scache(512000)
 SSLSessionCacheTimeout  300
 SSLProtocol -All +TLSv1.2 +TLSv1.3
-SSLCipherSuite ECDH+CHACHA20:ECDH+AESGCM+AES128:ECDH+AESGCM:ECDH+AES128:ECDH+AES256:!aNULL:!SHA1:!AESCCM
-SSLCipherSuite TLSv1.3 TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384
+SSLCipherSuite TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256:TLS_AES_256_GCM_SHA384:ECDH+CHACHA20:ECDH+AESGCM+AES128:ECDH+AESGCM:!aNULL:!SHA1:!AESCCM
+SSLOpenSSLConfCmd Groups X25519MLKEM768:SecP256r1MLKEM768:X25519:P-384:P-256
 SSLHonorCipherOrder On
 SSLUseStapling on
 SSLStaplingCache "shmcb:logs/stapling-cache(150000)"
@@ -240,7 +233,7 @@ Select **System Settings** on the left menu, then click on **Server Templates**.
   - MariaDB/MySQL password for new domains  **Generate Randomly**
 - PHP options
   - Default PHP exection mode  **FPM**
-  - Default PHP version  **8.1.x**
+  - Default PHP version  **8.6.x**
 
 Select **System Settings** on the left menu, then click on **Virtualmin Configuration**
 - Defaults for new domains
@@ -297,7 +290,7 @@ openssl req -new -x509 -nodes -out /etc/ssl/postfix.pem -keyout /etc/ssl/postfix
 Configure Postfix SSL/TLS
 ```
 postconf -e smtpd_banner="\$myhostname ESMTP \$mail_name"
-postconf -e tls_medium_cipherlist=ECDH+CHACHA20:ECDH+AESGCM+AES128:ECDH+AESGCM:ECDH+AES128:ECDH+AES256:\!aNULL:\!SHA1:\!AESCCM
+postconf -e tls_medium_cipherlist=ECDH+CHACHA20:ECDH+AESGCM+AES128:ECDH+AESGCM:\!aNULL:\!SHA1:\!AESCCM
 postconf -e tls_preempt_cipherlist=yes
 postconf -e smtpd_use_tls=yes
 postconf -e smtpd_tls_loglevel=1
